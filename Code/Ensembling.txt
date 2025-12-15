@@ -1,0 +1,47 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from keras.preprocessing.image import ImageDataGenerator
+from keras.models import Sequential
+from keras.layers import Dense, Dropout, Flatten, Conv2D, MaxPool2D, BatchNormalization
+from keras.optimizers import Adam, RMSprop
+x_train=train_datagen.flow_from_directory(r"C:Users----colored_images",target_size=(64,64),batch_size=32,class_mode='categorical')
+x_test=train_datagen.flow_from_directory(r"C:Users----test",target_size=(64,64),batch_size=32,class_mode='categorical')
+ets = 10
+model = [0] *nets
+for j in range(nets):
+    model[j] = Sequential()
+    model[j].add(Conv2D(32, kernel_size = 3, activation='relu', input_shape = (64, 64, 3)))
+    model[j].add(BatchNormalization())
+    model[j].add(Conv2D(32, kernel_size = 3, activation='relu'))
+    model[j].add(BatchNormalization())
+    model[j].add(Conv2D(32, kernel_size = 5, strides=2, padding='same', activation='relu'))
+    model[j].add(BatchNormalization())
+    model[j].add(Dropout(0.4))
+
+    #Second Layer of CNN
+    model[j].add(Conv2D(64, kernel_size = 3, activation='relu'))
+    model[j].add(BatchNormalization())
+    model[j].add(Conv2D(64, kernel_size = 3, activation='relu'))
+    model[j].add(BatchNormalization())
+    model[j].add(Conv2D(64, kernel_size = 5, strides=2, padding='same', activation='relu'))
+    model[j].add(BatchNormalization())
+    model[j].add(Dropout(0.4))
+
+    #Third layer of CNN
+    model[j].add(Conv2D(128, kernel_size = 4, activation='relu'))
+    model[j].add(BatchNormalization())
+    model[j].add(Flatten())
+    model[j].add(Dropout(0.4))
+
+    #Output layer
+    model[j].add(Dense(5, activation='softmax'))
+
+    # Compile each model
+    model[j].compile(optimizer='adam', loss="categorical_crossentropy", metrics=["accuracy"])
+train_datagen=ImageDataGenerator(rescale=1./255,shear_range=0.2,zoom_range=0.2,horizontal_flip=True)
+for j in range(nets):
+    print(f'Individual Net : {j+1}')   
+    model[j].fit_generator(x_train,steps_per_epoch=114,epochs=10,validation_data=x_test,validation_steps=1645)
+for j in range(nets):
+    model[j].save('ensemble.h5')
